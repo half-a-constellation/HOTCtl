@@ -1,0 +1,21 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+.avatar {
+	flex-shrink: 0;
+	display: grid;
+	place-items: center;
+	border: 3px solid var(--plum);
+	font-family: var(--round);
+	font-weight: 700;
+	color: var(--ink);
+	overflow: hidden;
+}
+.avatar--dashed {
+	border-style: dashed;
+	background: var(--paper);
+}
+.avatar-photo {
+	width: 100%;
+	height: 100%;
+	border-radius: inherit;
+	object-fit: cover;
+}

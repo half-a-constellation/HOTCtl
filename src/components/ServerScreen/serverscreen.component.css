@@ -1,0 +1,82 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+.server-settings {
+	flex: 1 1 560px;
+	gap: 12px;
+}
+.server-name-row {
+	display: flex;
+	gap: 14px;
+}
+.server-name {
+	flex: 1;
+	gap: 6px;
+}
+.server-name-input {
+	min-height: 50px;
+	font-weight: 800;
+	font-size: 17px;
+}
+.server-max {
+	gap: 6px;
+}
+.server-note {
+	margin: -4px 0 0;
+}
+.server-tags {
+	gap: 8px;
+}
+.server-tag-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+.server-tag {
+	min-height: 40px;
+	padding: 0 16px;
+	display: grid;
+	place-items: center;
+	border-radius: 999px;
+	border: 2px dashed var(--plum);
+	font-weight: 800;
+	font-size: 14px;
+	cursor: pointer;
+	user-select: none;
+}
+.server-tag.is-on {
+	background: var(--teal);
+	border-style: solid;
+}
+
+.server-welcome {
+	flex: 1 1 500px;
+}
+.server-welcome-help {
+	margin: 0;
+	font-size: 14px;
+}
+.server-preview {
+	gap: 6px;
+}
+.server-preview-box {
+	padding: 12px 14px;
+	background: var(--divider);
+	border-radius: 14px;
+	font-family: var(--chat);
+	font-size: 18px;
+	line-height: 1.35;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+.server-preview-box strong {
+	font-weight: 600;
+}
+.server-preview-box .chat-event {
+	font-style: italic;
+	color: var(--plum);
+}
+.server-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 10px;
+}

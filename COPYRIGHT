@@ -1,0 +1,63 @@
+HOTCtl - desktop control panel for HOTServer
+Copyright (C) 2026 Awe03
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published
+by the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+
+ADDITIONAL TERMS UNDER SECTION 7
+
+1. Attribution (section 7(b)).
+   You must preserve the following attribution notice, unaltered, in:
+     a) the README or equivalent documentation of any copy or modified
+        version you convey;
+     b) the Appropriate Legal Notices of any interactive user interface
+        of a modified version; and
+     c) any place where the program, or a modified version of it,
+        displays this notice or a notice derived from it.
+
+       Based on HOTCtl by Awe03
+       https://github.com/half-a-constellation/HOTCtl
+
+   You may add your own notices alongside it, but you may not remove,
+   obscure or reword it.
+
+2. Marking of modified versions (section 7(c)).
+   Modified versions must be clearly marked as modified, in reasonable
+   ways, as different from the original version, and must not
+   misrepresent their origin or imply that they are the original
+   version or endorsed by its author.
+
+3. Names and logos (section 7(e)).
+   This license does not grant permission to use the names "HOTCtl"
+   or "HOTServer", or their logos, except to make the attribution
+   required above or to state truthfully that a work is based on HOTCtl.
+   Modified versions must be distributed under a different name.
+
+
+THIRD-PARTY GAME ASSET - DO NOT RECREATE
+
+The file src/assets/water.png is an ocean texture taken from
+On-Together: Virtual Co-Working. It is not part of HOTCtl's own work and
+is NOT licensed under the GNU Affero General Public License or any of
+the terms above.
+
+It is used in HOTCtl with prior explicit permission from the developers
+of On-Together: Virtual Co-Working. All rights in it remain with them,
+and it is governed solely by their own copyright and asset policies.
+
+That permission was given to HOTCtl only. Do not extract, copy, modify,
+recreate or redistribute this file, on its own or in any other project.
+Forks and modified versions of HOTCtl must remove it or replace it with
+their own asset, unless they obtain their own permission from the
+developers of On-Together: Virtual Co-Working.

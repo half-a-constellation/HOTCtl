@@ -1,0 +1,40 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+.stepper {
+	display: flex;
+	align-items: center;
+	align-self: flex-start;
+	min-height: 48px;
+	background: var(--paper);
+	border: 3px solid var(--plum);
+	border-radius: 14px;
+	overflow: hidden;
+}
+.stepper-btn {
+	width: 46px;
+	align-self: stretch;
+	display: grid;
+	place-items: center;
+	font-family: var(--round);
+	font-weight: 700;
+	font-size: 22px;
+	cursor: pointer;
+	user-select: none;
+}
+.stepper-btn:first-child {
+	border-right: 2px solid var(--well-line);
+}
+.stepper-btn:last-child {
+	border-left: 2px solid var(--well-line);
+}
+.stepper-btn:hover {
+	background: var(--well);
+}
+.stepper-value {
+	min-width: 60px;
+	padding: 0 8px;
+	text-align: center;
+	font-family: var(--round);
+	font-weight: 700;
+	font-size: 19px;
+	font-variant-numeric: tabular-nums;
+}

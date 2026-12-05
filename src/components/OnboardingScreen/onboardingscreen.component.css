@@ -1,0 +1,253 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+.onboarding {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 12px;
+	padding-bottom: 14px;
+	margin-top: -18px;
+}
+.onboarding-wordmark .wordmark-text {
+	font-size: 34px;
+}
+.onboarding-wordmark .wordmark-sub {
+	font-size: 15px;
+}
+
+.onboarding-card {
+	width: 900px;
+	flex: 1;
+	min-height: 0;
+	background: var(--cream);
+	border: 3px solid var(--plum);
+	border-radius: 24px;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+	box-shadow: 0 6px 0 rgba(116, 79, 88, 0.3);
+	animation: pop 0.25s ease both;
+}
+.onboarding-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	background: var(--coral);
+	padding: 12px 22px;
+	border-bottom: 3px solid var(--plum);
+}
+.onboarding-title {
+	margin: 0;
+	font-family: var(--round);
+	font-weight: 700;
+	font-size: 26px;
+}
+.onboarding-step {
+	font-family: var(--round);
+	font-weight: 600;
+	font-size: 17px;
+}
+
+.onboarding-steps {
+	list-style: none;
+	margin: 0;
+	padding: 16px 22px 0;
+	display: flex;
+	gap: 10px;
+}
+.onboarding-steps-item {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 8px 12px;
+	border-radius: 14px;
+	border: 3px solid var(--divider);
+	font-size: 15px;
+	font-weight: 800;
+	cursor: pointer;
+	user-select: none;
+}
+.onboarding-steps-item.is-current {
+	background: var(--paper);
+	border-color: var(--plum);
+}
+.onboarding-steps-dot {
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	border: 2px solid var(--plum);
+	background: var(--paper);
+	display: grid;
+	place-items: center;
+	font-family: var(--round);
+	font-weight: 700;
+	font-size: 16px;
+}
+.is-current .onboarding-steps-dot {
+	background: var(--yellow);
+}
+.is-done .onboarding-steps-dot {
+	background: var(--confirm);
+}
+
+.onboarding-body {
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	padding: 16px 22px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+.onboarding-lead {
+	margin: 0;
+	font-size: 16px;
+	font-weight: 700;
+}
+
+.onboarding-installs {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+.install {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 12px 14px;
+	background: var(--well);
+	border: 3px solid transparent;
+	border-radius: 16px;
+	cursor: pointer;
+}
+.install.is-picked {
+	background: var(--paper);
+	border-color: var(--plum);
+}
+.install-radio {
+	flex-shrink: 0;
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	border: 3px solid var(--plum);
+	background: var(--paper);
+	display: grid;
+	place-items: center;
+}
+.install-radio span {
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+}
+.install.is-picked .install-radio span {
+	background: var(--plum);
+}
+.install-text {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+}
+.install-name {
+	font-size: 16px;
+	font-weight: 800;
+}
+.install-path {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.onboarding-browse {
+	align-self: flex-start;
+}
+
+.onboarding-choices {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 7px;
+}
+.choice {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	background: var(--well);
+	border-radius: 14px;
+	padding: 6px 14px;
+}
+.choice-icon {
+	flex-shrink: 0;
+	width: 40px;
+	height: 40px;
+	border-radius: 12px;
+	border: 3px solid var(--plum);
+	display: grid;
+	place-items: center;
+}
+.choice-text {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+}
+.choice-label {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 16px;
+	font-weight: 800;
+}
+.choice-disclaimer {
+	padding: 1px 8px;
+	border-radius: 999px;
+	background: var(--paper);
+	border: 2px dashed var(--warn);
+	font-size: 11px;
+	font-weight: 800;
+}
+
+.onboarding-name {
+	display: flex;
+	gap: 14px;
+}
+.onboarding-name-field {
+	flex: 1;
+	gap: 6px;
+}
+.onboarding-max {
+	gap: 6px;
+}
+.onboarding-input {
+	min-height: 52px;
+	font-weight: 800;
+	font-size: 18px;
+}
+.onboarding-input--small {
+	width: 100px;
+	text-align: center;
+}
+.onboarding-summary {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+.onboarding-summary-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.onboarding-foot {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 14px 22px;
+	border-top: 3px solid var(--divider);
+}

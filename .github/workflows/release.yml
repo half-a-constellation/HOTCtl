@@ -1,0 +1,87 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.22.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file \
+            libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build Linux
+        if: runner.os == 'Linux'
+        run: pnpm tauri build --bundles appimage
+
+      - name: Build Windows
+        if: runner.os == 'Windows'
+        run: pnpm tauri build --no-bundle
+
+      - name: Collect
+        shell: bash
+        run: |
+          VERSION="$(sed -n 's/^  "version": *"\([^"]*\)".*/\1/p' src-tauri/tauri.conf.json)"
+          mkdir -p out
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            cp src-tauri/target/release/bundle/appimage/*.AppImage "out/HOTCtl_v$VERSION.AppImage"
+            cp src-tauri/target/release/hotctl "out/HOTCtl_v${VERSION}_linux"
+          else
+            cp src-tauri/target/release/hotctl.exe "out/HOTCtl_v$VERSION.exe"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hotctl-${{ runner.os }}
+          path: out/*
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" out/* LICENSE COPYRIGHT \
+            --draft --title "HOTCtl $GITHUB_REF_NAME" --generate-notes

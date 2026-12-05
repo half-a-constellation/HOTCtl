@@ -1,0 +1,206 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+.activity {
+	flex-direction: column;
+	gap: 18px;
+}
+.activity-tiles {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 14px;
+}
+.activity-tile {
+	background: var(--well);
+	border-radius: 16px;
+	padding: 12px 16px;
+}
+.activity-tile > .help:first-child {
+	display: block;
+}
+.activity-tile-value {
+	font-family: var(--round);
+	font-weight: 600;
+	font-size: 32px;
+	line-height: 1.1;
+}
+.activity-empty {
+	margin: auto 0;
+}
+.activity-charts {
+	display: flex;
+	gap: 24px;
+	flex: 1;
+	min-height: 0;
+}
+.activity-line {
+	flex: 1 1 600px;
+	gap: 8px;
+}
+.activity-line-body {
+	display: flex;
+	gap: 6px;
+	flex: 1;
+}
+.activity-axis {
+	width: 24px;
+	padding-bottom: 26px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	font-size: 12px;
+	font-weight: 700;
+	color: var(--plum);
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+.activity-axis span:first-child {
+	transform: translateY(-50%);
+}
+.activity-axis span:last-child {
+	transform: translateY(50%);
+}
+.activity-plot-wrap {
+	flex: 1;
+	gap: 6px;
+}
+.activity-plot {
+	position: relative;
+	flex: 1;
+}
+.activity-svg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+.activity-grid {
+	stroke: var(--divider);
+	stroke-width: 1;
+}
+.activity-area {
+	fill: var(--teal);
+	fill-opacity: 0.35;
+}
+.activity-path {
+	fill: none;
+	stroke: var(--teal-deep);
+	stroke-width: 2;
+	stroke-linejoin: round;
+}
+.activity-baseline {
+	stroke: var(--plum);
+	stroke-width: 2;
+}
+.activity-cursor {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	width: 2px;
+	margin-left: -1px;
+	background: var(--plum);
+	opacity: 0.5;
+	pointer-events: none;
+}
+.activity-dot {
+	position: absolute;
+	width: 10px;
+	height: 10px;
+	margin: -7px 0 0 -7px;
+	border-radius: 50%;
+	background: var(--teal-deep);
+	border: 2px solid var(--cream);
+	pointer-events: none;
+}
+.activity-hits {
+	position: absolute;
+	inset: 0;
+	display: flex;
+}
+.activity-hits div {
+	flex: 1;
+}
+.activity-days {
+	display: grid;
+	grid-template-columns: repeat(7, minmax(0, 1fr));
+	font-size: 12px;
+	font-weight: 800;
+	color: var(--plum);
+	text-align: center;
+}
+
+.activity-heat {
+	flex: 0 0 500px;
+	gap: 8px;
+}
+.heatmap {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+.heatmap-row {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+}
+.heatmap-day {
+	width: 30px;
+	font-size: 12px;
+	font-weight: 800;
+	color: var(--plum);
+}
+.heatmap-cell {
+	width: 17px;
+	height: 26px;
+	border-radius: 4px;
+	box-shadow: inset 0 0 0 1px rgba(116, 79, 88, 0.08);
+}
+.heatmap-cell.is-hover {
+	box-shadow: 0 0 0 2px var(--plum);
+}
+.heatmap-hours {
+	display: flex;
+	padding-left: 32px;
+	font-size: 11px;
+	font-weight: 800;
+	color: var(--plum);
+}
+.heatmap-hours span {
+	width: 114px;
+}
+.heatmap-legend {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 12px;
+	font-weight: 800;
+	color: var(--plum);
+}
+.heatmap-swatch {
+	width: 16px;
+	height: 12px;
+	border-radius: 3px;
+}
+.quietest {
+	margin-top: auto;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	background: var(--green);
+	border: 3px solid var(--plum);
+	border-radius: 16px;
+	padding: 10px 12px 10px 16px;
+}
+.quietest-text {
+	flex: 1;
+	gap: 0;
+}
+.quietest-value {
+	font-size: 15px;
+	font-weight: 800;
+}
+.app .quietest .btn {
+	color: var(--ink);
+}

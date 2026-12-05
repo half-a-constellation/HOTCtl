@@ -1,0 +1,99 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+.console {
+	flex: 1 1 720px;
+}
+.console-log {
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	padding: 14px 16px;
+	background: var(--well-deep);
+	border: 2px solid var(--well-line);
+	border-radius: 16px;
+	font-family: var(--mono);
+	font-size: 13.5px;
+	line-height: 1.55;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+.console-command {
+	font-weight: 700;
+}
+.console-command span {
+	color: var(--teal-deep);
+}
+.console-output {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+.console-output.is-error {
+	color: #a3473a;
+}
+.console-quick {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+.console-chip {
+	min-height: 36px;
+	padding: 0 12px;
+	display: grid;
+	place-items: center;
+	background: var(--well);
+	border: 2px solid var(--off);
+	border-radius: 10px;
+	font-family: var(--mono);
+	font-weight: 700;
+	font-size: 13px;
+	cursor: pointer;
+	user-select: none;
+}
+.console-form {
+	display: flex;
+	gap: 10px;
+}
+.console-input {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 50px;
+}
+.console-input span {
+	font-family: var(--mono);
+	font-weight: 700;
+	color: var(--teal-deep);
+}
+.console-input input {
+	flex: 1;
+	min-width: 0;
+	border: 0;
+	background: transparent;
+	font-family: var(--mono);
+	font-size: 14px;
+	outline: none;
+}
+.console-form .btn {
+	min-height: 50px;
+}
+
+.console-reference {
+	flex: 0 0 380px;
+	gap: 10px;
+}
+.console-reference-list {
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 7px;
+	overflow: auto;
+}
+.console-reference-list dt {
+	font-family: var(--mono);
+	font-weight: 700;
+	font-size: 12.5px;
+}
+.console-reference-list dd {
+	margin: 0;
+}
