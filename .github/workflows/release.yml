@@ -50,16 +50,20 @@ jobs:
         if: runner.os == 'Windows'
         run: pnpm tauri build --no-bundle
 
-      - name: Collect
+      - name: Package
         shell: bash
         run: |
           VERSION="$(sed -n 's/^  "version": *"\([^"]*\)".*/\1/p' src-tauri/tauri.conf.json)"
-          mkdir -p out
+          DIR="HOTCtl_v$VERSION"
+          mkdir -p "stage/$DIR" out
+          cp LICENSE COPYRIGHT "stage/$DIR/"
           if [[ "$RUNNER_OS" == Linux ]]; then
-            cp src-tauri/target/release/bundle/appimage/*.AppImage "out/HOTCtl_v$VERSION.AppImage"
-            cp src-tauri/target/release/hotctl "out/HOTCtl_v${VERSION}_linux"
+            cp src-tauri/target/release/bundle/appimage/*.AppImage "stage/$DIR/HOTCtl_v$VERSION.AppImage"
+            chmod +x "stage/$DIR/HOTCtl_v$VERSION.AppImage"
+            (cd stage && zip -r "../out/HOTCtl_v${VERSION}_linux_appimage.zip" "$DIR")
           else
-            cp src-tauri/target/release/hotctl.exe "out/HOTCtl_v$VERSION.exe"
+            cp src-tauri/target/release/hotctl.exe "stage/$DIR/HOTCtl.exe"
+            (cd stage && 7z a -tzip "../out/HOTCtl_v${VERSION}_windows.zip" "$DIR")
           fi
 
       - uses: actions/upload-artifact@v4
@@ -83,5 +87,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" out/* LICENSE COPYRIGHT \
+          gh release create "$GITHUB_REF_NAME" out/*.zip \
             --draft --title "HOTCtl $GITHUB_REF_NAME" --generate-notes
