@@ -45,19 +45,19 @@ ADDITIONAL TERMS UNDER SECTION 7
    Modified versions must be distributed under a different name.
 
 
-THIRD-PARTY GAME ASSET - DO NOT RECREATE
+THIRD-PARTY GAME ASSETS - DO NOT RECREATE
 
-The file src/assets/water.png is an ocean texture taken from
-On-Together: Virtual Co-Working. It is not part of HOTCtl's own work and
-is NOT licensed under the GNU Affero General Public License or any of
-the terms above.
+The files inside src/assets/third-party/ are taken from
+On-Together: Virtual Co-Working. They are not part of HOTCtl's own work
+and are NOT licensed under the GNU Affero General Public License or any
+of the terms above.
 
-It is used in HOTCtl with prior explicit permission from the developers
-of On-Together: Virtual Co-Working. All rights in it remain with them,
-and it is governed solely by their own copyright and asset policies.
+They are used in HOTCtl with prior explicit permission from the developers
+of On-Together: Virtual Co-Working. All rights in them remain with them,
+and they are governed solely by their own copyright and asset policies.
 
 That permission was given to HOTCtl only. Do not extract, copy, modify,
-recreate or redistribute this file, on its own or in any other project.
-Forks and modified versions of HOTCtl must remove it or replace it with
-their own asset, unless they obtain their own permission from the
+recreate or redistribute these files, on their own or in any other project.
+Forks and modified versions of HOTCtl must remove them or replace them with
+their own assets, unless they obtain their own permission from the
 developers of On-Together: Virtual Co-Working.

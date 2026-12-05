@@ -6,12 +6,17 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
+        .setup(|app| {
+            let _ = commands::scripts::ensure(app.handle());
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             commands::hotcli::hotcli,
             commands::image::read_image,
             commands::install::installs,
             commands::install::set_install,
-            commands::install::current_install
+            commands::install::current_install,
+            commands::install::version_mismatch
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

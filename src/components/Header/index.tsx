@@ -5,6 +5,7 @@ import Segmented from '@components/Segmented';
 import { ServerStatus } from '@type/ServerData';
 import { PowerAction } from '@type/AppData';
 import { formatUptime } from '@utils/time';
+import { playClick } from '@utils/sound';
 import './header.component.css';
 
 const TABS: { href: string; label: string; icon: IconName; color: string }[] = [
@@ -61,7 +62,14 @@ const Header = ({
 	};
 
 	return (
-		<div className={'header'}>
+		<div
+			className={'header'}
+			onClick={(event) => {
+				const target = event.target as HTMLElement;
+				if (target.closest('.is-disabled, .header-host')) return;
+				if (target.closest('.btn, .tab, .segmented-option')) playClick();
+			}}
+		>
 			<div className={'header-top'}>
 				<div className={'wordmark'}>
 					<h1 className={'wordmark-text'}>

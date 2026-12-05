@@ -2,6 +2,7 @@
 
 ![Linux](https://img.shields.io/badge/Linux-compatible-brightgreen?logo=linux&logoColor=white)
 ![Windows](https://img.shields.io/badge/Windows-compatible-brightgreen?logo=windows&logoColor=white)
+[![Build](https://img.shields.io/github/actions/workflow/status/half-a-constellation/HOTCtl/release.yml?label=build)](https://github.com/half-a-constellation/HOTCtl/actions/workflows/release.yml)
 ![Release](https://img.shields.io/github/v/release/half-a-constellation/HOTCtl)
 ![License](https://img.shields.io/github/license/half-a-constellation/HOTCtl)
 

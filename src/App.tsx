@@ -25,6 +25,7 @@ import {
 	getStatus,
 	hotcli,
 	setInstall,
+	versionMismatch,
 } from '@api/hotcli';
 import {
 	loadActivity,
@@ -52,6 +53,7 @@ import {
 	Run,
 	SetConfig,
 } from '@type/AppData';
+import { playPop } from '@utils/sound';
 
 const POLL_MS = 2000;
 const CONFIG_MS = 10000;
@@ -62,6 +64,7 @@ const TOAST_EXIT_MS = 200;
 const APP_WIDTH = 1344;
 const APP_HEIGHT = 840;
 const SAVED = 'Saved.';
+const MISMATCH = 'Inconsistent HOTServer mod and HOTCtl version, please update both';
 
 const App = () => {
 	const [onboarded, setOnboarded] = useState<boolean>(loadOnboarded());
@@ -85,6 +88,17 @@ const App = () => {
 	const portraitsOn = useRef(false);
 	const portraitTried = useRef<Record<string, number>>({});
 	const toastTimer = useRef(0);
+	const seenAlerts = useRef<Set<string>>(new Set());
+
+	const checkAlerts = (nextRequests: JoinRequest[], nextReports: PlayerReport[]) => {
+		const keys = new Set([
+			...nextRequests.map((request) => `request:${request.steamId}:${request.since}`),
+			...nextReports.map((report) => `report:${report.id}`),
+		]);
+		const fresh = [...keys].some((key) => !seenAlerts.current.has(key));
+		seenAlerts.current = keys;
+		if (fresh) playPop();
+	};
 
 	const dismissToast = () => {
 		window.clearTimeout(toastTimer.current);
@@ -100,6 +114,10 @@ const App = () => {
 		setToast(message);
 		setToastLeaving(false);
 		toastTimer.current = window.setTimeout(dismissToast, TOAST_MS);
+	};
+
+	const checkVersions = async () => {
+		if (await versionMismatch()) notify(MISMATCH);
 	};
 
 	const refreshConfig = async () => {
@@ -138,6 +156,7 @@ const App = () => {
 				setPlayers([]);
 				setRequests([]);
 				setReports([]);
+				seenAlerts.current = new Set();
 				return;
 			}
 
@@ -151,6 +170,7 @@ const App = () => {
 			if (portraitsOn.current) loadPortraits(nextPlayers);
 			setRequests(nextRequests);
 			setReports(nextReports);
+			checkAlerts(nextRequests, nextReports);
 
 			if (nextChat) {
 				if (nextChat.latest < chatCursor.current) chatCursor.current = 0;
@@ -190,6 +210,7 @@ const App = () => {
 
 	useEffect(() => {
 		if (!onboarded) return;
+		checkVersions();
 		poll();
 		const timer = window.setInterval(poll, POLL_MS);
 		return () => window.clearInterval(timer);
@@ -211,7 +232,9 @@ const App = () => {
 
 	const pickInstall: PickInstall = async (path) => {
 		try {
-			return await setInstall(path);
+			const install = await setInstall(path);
+			checkVersions();
+			return install;
 		} catch (e) {
 			notify(errorText(e));
 			return null;

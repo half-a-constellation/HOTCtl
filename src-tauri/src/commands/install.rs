@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+use super::scripts;
 use serde::Serialize;
 use std::fs;
 use std::path::{Path, PathBuf};
 use tauri::{AppHandle, Manager};
 
-const SCRIPT: &str = if cfg!(windows) { "hotcli.ps1" } else { "hotcli" };
 const DLL: &str = "HOTServer.dll";
 const UNKNOWN: &str = "HOTServer mod could not be found. Pick the game folder in settings";
+const MISSING: &str = "HOTServer mod could not be found";
 const SETUP: &str = "SETUP ";
+const VERSION_INFO: u32 = 0xFEEF_04BD;
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -152,15 +154,27 @@ fn find_dlls(bepinex: &Path) -> Vec<PathBuf> {
     found
 }
 
-fn script_in(bepinex: &Path) -> Result<PathBuf, String> {
-    let dlls = find_dlls(bepinex);
-    if dlls.is_empty() {
-        return Err("HOTServer mod could not be found".into());
+fn require_dll(bepinex: &Path) -> Result<(), String> {
+    if find_dlls(bepinex).is_empty() {
+        Err(MISSING.into())
+    } else {
+        Ok(())
     }
-    dlls.iter()
-        .map(|dll| dll.with_file_name("scripts").join(SCRIPT))
-        .find(|script| script.is_file())
-        .ok_or_else(|| "HOTServer's scripts are missing. Reinstall HOTServer".into())
+}
+
+fn dll_version(bepinex: &Path) -> Option<String> {
+    let bytes = fs::read(find_dlls(bepinex).first()?).ok()?;
+    let at = bytes
+        .windows(4)
+        .position(|w| w == VERSION_INFO.to_le_bytes())?;
+    let word = |offset: usize| {
+        bytes
+            .get(at + offset..at + offset + 4)
+            .and_then(|b| b.try_into().ok())
+            .map(u32::from_le_bytes)
+    };
+    let (high, low) = (word(8)?, word(12)?);
+    Some(format!("{}.{}.{}", high >> 16, high & 0xFFFF, low >> 16))
 }
 
 fn clean(path: &Path) -> PathBuf {
@@ -220,7 +234,7 @@ fn verify(input: &str) -> Result<Install, String> {
     if !is_steam_game(&path) && profile_name(&path).is_none() {
         return Err("This isn't On-Together's BepInEx".into());
     }
-    script_in(&path)?;
+    require_dll(&path)?;
     Ok(describe(&path))
 }
 
@@ -239,8 +253,13 @@ fn saved(app: &AppHandle) -> Option<PathBuf> {
 pub fn script(app: &AppHandle) -> Result<PathBuf, String> {
     saved(app)
         .ok_or_else(|| UNKNOWN.to_string())
-        .and_then(|bepinex| script_in(&bepinex))
-        .map_err(|e| format!("{SETUP}{e}"))
+        .and_then(|bepinex| require_dll(&bepinex))
+        .map_err(|e| format!("{SETUP}{e}"))?;
+    let script = scripts::dir(app)?.join(scripts::SCRIPT);
+    if !script.is_file() {
+        scripts::ensure(app)?;
+    }
+    Ok(script)
 }
 
 #[tauri::command(async)]
@@ -279,4 +298,10 @@ pub fn set_install(app: AppHandle, path: String) -> Result<Install, String> {
 #[tauri::command]
 pub fn current_install(app: AppHandle) -> Option<String> {
     saved(&app).map(|path| path.display().to_string())
+}
+
+#[tauri::command(async)]
+pub fn version_mismatch(app: AppHandle) -> bool {
+    let installed = saved(&app).and_then(|bepinex| dll_version(&bepinex));
+    matches!((installed, scripts::built_for()), (Some(dll), Some(ours)) if dll != ours)
 }

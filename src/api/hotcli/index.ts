@@ -246,3 +246,5 @@ export const getGameFolder = () => invoke<string | null>('current_install').catc
 export const getInstalls = () => invoke<GameInstall[]>('installs').catch((): GameInstall[] => []);
 
 export const setInstall = (path: string) => invoke<GameInstall>('set_install', { path });
+
+export const versionMismatch = () => invoke<boolean>('version_mismatch').catch(() => false);

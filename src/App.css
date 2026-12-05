@@ -35,7 +35,7 @@ body {
 	left: 0;
 	right: -512px;
 	bottom: -512px;
-	background: url('@assets/water.png') repeat;
+	background: url('@assets/third-party/water.png') repeat;
 	background-size: 512px 512px;
 	animation: drift 60s linear infinite;
 	will-change: transform;
