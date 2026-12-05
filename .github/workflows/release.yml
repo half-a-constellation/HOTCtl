@@ -60,7 +60,7 @@ jobs:
           if [[ "$RUNNER_OS" == Linux ]]; then
             cp src-tauri/target/release/bundle/appimage/*.AppImage "stage/$DIR/HOTCtl_v$VERSION.AppImage"
             chmod +x "stage/$DIR/HOTCtl_v$VERSION.AppImage"
-            (cd stage && zip -r "../out/HOTCtl_v${VERSION}_linux_appimage.zip" "$DIR")
+            (cd stage && zip -r "../out/HOTCtl_v${VERSION}_linux.zip" "$DIR")
           else
             cp src-tauri/target/release/hotctl.exe "stage/$DIR/HOTCtl.exe"
             (cd stage && 7z a -tzip "../out/HOTCtl_v${VERSION}_windows.zip" "$DIR")
