@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Built for HOTServer 0.6.0
+# Built for HOTServer 0.6.2
 # hotcli <command...>   e.g. hotcli status | hotcli set name My Room | hotcli players | hotcli start
 # Windows version
 $AppId = 3707400
