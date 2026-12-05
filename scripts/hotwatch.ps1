@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Built for HOTServer 0.6.2
+# Built for HOTServer 0.6.1
 # Hotwatch: On-Together relaunch handler in case of a crash or scheduled restart
 # Windows version. hotcli starts it with the server when CrashDetection = true in awe.hotserver.cfg
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Built for HOTServer 0.6.2
+# Built for HOTServer 0.6.1
 # hotcli <command...>   e.g. hotcli status | hotcli set name My Room | hotcli players | hotcli start
 APPID=3707400
 LAUNCH_ARGS="-hotserver"
