@@ -76,7 +76,7 @@ HOTServer runs and manages the server for you, on your PC or a cloud server, wit
 - **Windows:** `HOTCtl_v<version>.exe`
 - **Linux:** `HOTCtl_v<version>.AppImage` or `HOTCtl_v<version>_linux`
 
-Get them from the [releases](https://github.com/half-a-constellation/HOTCtl/releases/latest). HOTCtl needs the [HOTServer](https://github.com/half-a-constellation/HOTServer) mod installed in the game.
+Get them from the [releases](https://github.com/half-a-constellation/HOTCtl/releases/latest). HOTCtl will automatically install the [HOTServer](https://github.com/half-a-constellation/HOTServer) mod in the game.
 
 ## Commands
 
