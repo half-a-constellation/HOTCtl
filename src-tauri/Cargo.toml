@@ -1,6 +1,6 @@
 [package]
 name = "hotctl"
-version = "0.1.3"
+version = "0.1.4"
 description = "The control panel for HOTServer, a server mod for the game On-Together: Virtual Co-Working"
 authors = ["Awe03"]
 edition = "2024"

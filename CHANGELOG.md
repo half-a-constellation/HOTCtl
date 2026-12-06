@@ -1,4 +1,3 @@
-0.1.3
+0.1.4
 
-HOTCtl now manages HOTServer's updates. Mods are now no longer being published to thunderstore.
-HOTCtl automatically installs the mod in the respective folder
+Change the timeout on windows as them stacking caused the GUI to wait a really long time

@@ -266,7 +266,7 @@ function Get-ControlPort {
 $cmd = $argv[0].ToLower()
 
 $client = New-Object Net.Sockets.TcpClient
-try { $client.Connect('127.0.0.1', (Get-ControlPort)); $online = $true } catch { $online = $false }
+try { $online = $client.ConnectAsync('127.0.0.1', (Get-ControlPort)).Wait(500) } catch { $online = $false }
 
 if ($online) {
     switch ($cmd) {
