@@ -22,6 +22,7 @@ const SettingsScreen = ({
 	setConfig,
 	run,
 	pickInstall,
+	update,
 	onRerunSetup,
 }: {
 	config: ServerConfig;
@@ -29,9 +30,11 @@ const SettingsScreen = ({
 	setConfig: SetConfig;
 	run: Run;
 	pickInstall: PickInstall;
+	update: string;
 	onRerunSetup: () => void;
 }) => {
 	const [gamePath, setGamePath] = useState('');
+	const [noMod, setNoMod] = useState(false);
 	const [port, setPort] = useState(String(config.port));
 	const [pending, setPending] = useState(false);
 	const [version, setVersion] = useState('');
@@ -54,7 +57,9 @@ const SettingsScreen = ({
 		});
 		if (typeof picked !== 'string') return;
 		const install = await pickInstall(picked);
-		if (install) setGamePath(install.path);
+		if (!install) return;
+		setGamePath(install.path);
+		setNoMod(!install.hotServer);
 	};
 
 	const setHeadless = async (on: boolean) => {
@@ -88,6 +93,11 @@ const SettingsScreen = ({
 							Change…
 						</div>
 					</div>
+					{noMod && (
+						<span className={'help'}>
+							HOTServer isn't installed there. Run the setup again to install it.
+						</span>
+					)}
 				</div>
 
 				<div className={'settings-pair'}>
@@ -157,7 +167,20 @@ const SettingsScreen = ({
 
 				<div className={'settings-footer'}>
 					<span className={'help spacer'}>
-						HOTCtl {version} · © 2026 Awe03 · No warranty ·{' '}
+						HOTCtl {version}
+						{update && (
+							<>
+								{' · '}
+								<span
+									className={'settings-link'}
+									role={'link'}
+									onClick={() => openUrl(`${REPO}/releases/latest`)}
+								>
+									Update available ({update})
+								</span>
+							</>
+						)}{' '}
+						· © 2026 Awe03 · No warranty ·{' '}
 						<span
 							className={'settings-link'}
 							role={'link'}

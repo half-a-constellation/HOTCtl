@@ -163,6 +163,146 @@
 	align-self: flex-start;
 }
 
+.onboarding-split {
+	flex: 1;
+	min-height: 0;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 330px;
+	gap: 18px;
+}
+.onboarding-pick {
+	gap: 10px;
+}
+.onboarding-installs.is-locked {
+	opacity: 0.6;
+	pointer-events: none;
+}
+.install-status {
+	flex-shrink: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+.install-check {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 12px;
+	font-weight: 800;
+}
+.install-check.is-off {
+	color: var(--plum);
+}
+
+.setup-dot {
+	flex-shrink: 0;
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	border: 2px dashed var(--dashed);
+	display: grid;
+	place-items: center;
+	color: var(--ink);
+}
+.setup-dot--small {
+	width: 20px;
+	height: 20px;
+}
+.setup-dot.is-done {
+	background: var(--confirm);
+	border: 2px solid var(--plum);
+}
+.setup-dot.is-busy {
+	background: var(--yellow);
+	border: 2px dashed var(--plum);
+}
+.setup-dot.is-warn {
+	background: var(--yellow);
+	border: 2px solid var(--plum);
+}
+
+.setup {
+	min-height: 0;
+	background: var(--well);
+	border-radius: 18px;
+	padding: 18px;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+.setup-head {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+.setup-steps {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+.setup-step {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+}
+.setup-text {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+.setup-label {
+	font-size: 15px;
+	font-weight: 800;
+}
+.setup-bar {
+	margin-top: 4px;
+	height: 12px;
+	border-radius: 999px;
+	background: var(--paper);
+	border: 2px solid var(--plum);
+	overflow: hidden;
+}
+.setup-bar span {
+	display: block;
+	height: 100%;
+	background: var(--confirm);
+	transition: width 0.15s ease;
+}
+.setup-ready {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 48px;
+	padding: 0 18px;
+	background: var(--paper);
+	border: 3px solid var(--plum);
+	border-radius: 14px;
+	font-family: var(--round);
+	font-weight: 600;
+	font-size: 18px;
+	text-align: center;
+}
+.setup-warning {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	padding: 12px 14px;
+	background: var(--paper);
+	border: 2px dashed var(--warn);
+	border-radius: 14px;
+	font-size: 14px;
+	font-weight: 700;
+}
+.setup-warning svg {
+	flex-shrink: 0;
+	color: var(--warn);
+}
+
 .onboarding-choices {
 	list-style: none;
 	margin: 0;

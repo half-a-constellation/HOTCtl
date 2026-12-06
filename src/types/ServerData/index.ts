@@ -94,5 +94,12 @@ export type BlockedPlayer = {
 export type GameInstall = {
 	path: string;
 	label: string;
-	hasHotServer: boolean;
+	hotServer: string | null;
+	managed: boolean;
+};
+
+export type InstallProgress = {
+	stage: 'download' | 'install';
+	done: number;
+	total: number;
 };

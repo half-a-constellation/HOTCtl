@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { invoke } from '@tauri-apps/api/core';
+import { listen } from '@tauri-apps/api/event';
 import {
 	BlockedPlayer,
 	ChatKind,
 	ChatLine,
 	GameInstall,
+	InstallProgress,
 	JoinRequest,
 	Player,
 	PlayerReport,
@@ -247,4 +249,15 @@ export const getInstalls = () => invoke<GameInstall[]>('installs').catch((): Gam
 
 export const setInstall = (path: string) => invoke<GameInstall>('set_install', { path });
 
-export const versionMismatch = () => invoke<boolean>('version_mismatch').catch(() => false);
+export const currentMod = () => invoke<GameInstall | null>('current_mod').catch(() => null);
+
+export const managerName = (install: GameInstall) => install.label.split(' · ')[0];
+
+export const installMod = (path: string) => invoke<GameInstall>('install_mod', { path });
+
+export const modVersion = () => invoke<string | null>('mod_version').catch(() => null);
+
+export const newerHotctl = () => invoke<string | null>('newer_hotctl').catch(() => null);
+
+export const onInstallProgress = (handler: (progress: InstallProgress) => void) =>
+	listen<InstallProgress>('install-progress', (event) => handler(event.payload));

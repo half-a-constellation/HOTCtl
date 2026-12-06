@@ -1,4 +1,4 @@
-0.1.2
+0.1.3
 
-Fix script versions on the top (typo earlier)
-Fix a bug that didnt playback audio on linux (using the appimage)
+HOTCtl now manages HOTServer's updates. Mods are now no longer being published to thunderstore.
+HOTCtl automatically installs the mod in the respective folder

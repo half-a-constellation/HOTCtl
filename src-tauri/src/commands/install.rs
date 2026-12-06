@@ -5,9 +5,11 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use tauri::{AppHandle, Manager};
 
-const DLL: &str = "HOTServer.dll";
+pub const OWN_FOLDER: &str = "HOTServer";
+pub const DLL: &str = "HOTServer.dll";
 const UNKNOWN: &str = "HOTServer mod could not be found. Pick the game folder in settings";
 const MISSING: &str = "HOTServer mod could not be found";
+const UNREADABLE: &str = "unknown";
 const SETUP: &str = "SETUP ";
 const VERSION_INFO: u32 = 0xFEEF_04BD;
 
@@ -16,7 +18,8 @@ const VERSION_INFO: u32 = 0xFEEF_04BD;
 pub struct Install {
     path: String,
     label: String,
-    has_hot_server: bool,
+    hot_server: Option<String>,
+    managed: bool,
 }
 
 fn env_path(key: &str) -> Option<PathBuf> {
@@ -162,8 +165,16 @@ fn require_dll(bepinex: &Path) -> Result<(), String> {
     }
 }
 
-fn dll_version(bepinex: &Path) -> Option<String> {
-    let bytes = fs::read(find_dlls(bepinex).first()?).ok()?;
+fn is_managed(dll: &Path) -> bool {
+    !dll.parent().is_some_and(|folder| name_is(folder, OWN_FOLDER))
+}
+
+pub fn managed_copy(bepinex: &Path) -> bool {
+    find_dlls(bepinex).iter().any(|dll| is_managed(dll))
+}
+
+fn file_version(dll: &Path) -> Option<String> {
+    let bytes = fs::read(dll).ok()?;
     let at = bytes
         .windows(4)
         .position(|w| w == VERSION_INFO.to_le_bytes())?;
@@ -202,11 +213,15 @@ fn label(path: &Path) -> String {
     }
 }
 
-fn describe(path: &Path) -> Install {
+pub fn describe(path: &Path) -> Install {
+    let dll = find_dlls(path).into_iter().next();
     Install {
         path: path.display().to_string(),
         label: label(path),
-        has_hot_server: !find_dlls(path).is_empty(),
+        hot_server: dll
+            .as_deref()
+            .map(|dll| file_version(dll).unwrap_or_else(|| UNREADABLE.into())),
+        managed: dll.as_deref().is_some_and(is_managed),
     }
 }
 
@@ -226,7 +241,7 @@ fn normalize(input: &str) -> PathBuf {
     clean(&path)
 }
 
-fn verify(input: &str) -> Result<Install, String> {
+pub fn checked(input: &str) -> Result<PathBuf, String> {
     let path = normalize(input);
     if !is_bepinex(&path) {
         return Err("The folder is not a BepInEx folder".into());
@@ -234,8 +249,7 @@ fn verify(input: &str) -> Result<Install, String> {
     if !is_steam_game(&path) && profile_name(&path).is_none() {
         return Err("This isn't On-Together's BepInEx".into());
     }
-    require_dll(&path)?;
-    Ok(describe(&path))
+    Ok(path)
 }
 
 fn paths_file(app: &AppHandle) -> Result<PathBuf, String> {
@@ -280,13 +294,13 @@ pub fn installs() -> Vec<Install> {
             found.push(describe(&path));
         }
     }
-    found.sort_by_key(|install| !install.has_hot_server);
+    found.sort_by_key(|install| install.hot_server.is_none());
     found
 }
 
 #[tauri::command(async)]
 pub fn set_install(app: AppHandle, path: String) -> Result<Install, String> {
-    let install = verify(&path)?;
+    let install = describe(&checked(&path)?);
     let file = paths_file(&app)?;
     if let Some(dir) = file.parent() {
         fs::create_dir_all(dir).map_err(|e| e.to_string())?;
@@ -301,7 +315,6 @@ pub fn current_install(app: AppHandle) -> Option<String> {
 }
 
 #[tauri::command(async)]
-pub fn version_mismatch(app: AppHandle) -> bool {
-    let installed = saved(&app).and_then(|bepinex| dll_version(&bepinex));
-    matches!((installed, scripts::built_for()), (Some(dll), Some(ours)) if dll != ours)
+pub fn current_mod(app: AppHandle) -> Option<Install> {
+    saved(&app).map(|bepinex| describe(&bepinex))
 }

@@ -27,6 +27,7 @@ export type IconName =
 	| 'star'
 	| 'pomo'
 	| 'arrow'
+	| 'download'
 	| 'camera'
 	| 'mic';
 
@@ -202,6 +203,8 @@ const Icon = ({ name, size = 20 }: { name: IconName; size?: number }) => {
 						);
 					case 'arrow':
 						return <path d={'M5 12h14M13 6l6 6-6 6'} />;
+					case 'download':
+						return <path d={'M12 4v11M7 10.5l5 5 5-5M5 20h14'} />;
 					case 'camera':
 						return (
 							<>

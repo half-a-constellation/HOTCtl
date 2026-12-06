@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Route, Switch } from 'wouter-preact';
+import { openUrl } from '@tauri-apps/plugin-opener';
 import './App.css';
 import Header from '@components/Header';
 import OverviewScreen from '@components/OverviewScreen';
@@ -23,9 +24,13 @@ import {
 	getRequests,
 	getPortrait,
 	getStatus,
+	currentMod,
 	hotcli,
+	installMod,
+	managerName,
+	modVersion,
+	newerHotctl,
 	setInstall,
-	versionMismatch,
 } from '@api/hotcli';
 import {
 	loadActivity,
@@ -46,6 +51,7 @@ import {
 } from '@type/ServerData';
 import {
 	ActivityData,
+	InstallMod,
 	Moderate,
 	PickInstall,
 	Portraits,
@@ -64,7 +70,8 @@ const TOAST_EXIT_MS = 200;
 const APP_WIDTH = 1344;
 const APP_HEIGHT = 840;
 const SAVED = 'Saved.';
-const MISMATCH = 'Inconsistent HOTServer mod and HOTCtl version, please update both';
+const MISMATCH = 'Inconsistent HOTServer mod and HOTCtl version.';
+const RELEASES = 'https://github.com/half-a-constellation/HOTCtl/releases/latest';
 
 const App = () => {
 	const [onboarded, setOnboarded] = useState<boolean>(loadOnboarded());
@@ -80,6 +87,7 @@ const App = () => {
 	const [toastLeaving, setToastLeaving] = useState(false);
 	const [scale, setScale] = useState<number>(1);
 	const [portraits, setPortraits] = useState<Portraits>({});
+	const [update, setUpdate] = useState('');
 
 	const polling = useRef(false);
 	const chatCursor = useRef(0);
@@ -88,6 +96,7 @@ const App = () => {
 	const portraitsOn = useRef(false);
 	const portraitTried = useRef<Record<string, number>>({});
 	const toastTimer = useRef(0);
+	const toastAction = useRef<(() => void) | null>(null);
 	const seenAlerts = useRef<Set<string>>(new Set());
 
 	const checkAlerts = (nextRequests: JoinRequest[], nextReports: PlayerReport[]) => {
@@ -109,15 +118,29 @@ const App = () => {
 		}, TOAST_EXIT_MS);
 	};
 
-	const notify = (message: string) => {
+	const notify = (message: string, action?: () => void) => {
+		toastAction.current = action ?? null;
 		window.clearTimeout(toastTimer.current);
 		setToast(message);
 		setToastLeaving(false);
 		toastTimer.current = window.setTimeout(dismissToast, TOAST_MS);
 	};
 
+	const updateMod = async (path: string) => {
+		notify('Updating HOTServer…');
+		if (await installHotServer(path)) {
+			notify('HOTServer updated. Restart the server if it is running');
+		}
+	};
+
 	const checkVersions = async () => {
-		if (await versionMismatch()) notify(MISMATCH);
+		const [install, wanted] = await Promise.all([currentMod(), modVersion()]);
+		if (!install?.hotServer || !wanted || install.hotServer === wanted) return;
+		if (install.managed) {
+			notify(`${MISMATCH} Update HOTServer to ${wanted} in ${managerName(install)}`);
+			return;
+		}
+		notify(`${MISMATCH} Click to update HOTServer to ${wanted}`, () => updateMod(install.path));
 	};
 
 	const refreshConfig = async () => {
@@ -209,6 +232,14 @@ const App = () => {
 	}, []);
 
 	useEffect(() => {
+		newerHotctl().then((version) => {
+			if (!version) return;
+			setUpdate(version);
+			notify(`HOTCtl ${version} is available. Click to download`, () => openUrl(RELEASES));
+		});
+	}, []);
+
+	useEffect(() => {
 		if (!onboarded) return;
 		checkVersions();
 		poll();
@@ -235,6 +266,15 @@ const App = () => {
 			const install = await setInstall(path);
 			checkVersions();
 			return install;
+		} catch (e) {
+			notify(errorText(e));
+			return null;
+		}
+	};
+
+	const installHotServer: InstallMod = async (path) => {
+		try {
+			return await installMod(path);
 		} catch (e) {
 			notify(errorText(e));
 			return null;
@@ -286,7 +326,15 @@ const App = () => {
 
 	const fitted = { transform: `translate(-50%, -50%) scale(${scale})` };
 	const toastView = toast && (
-		<div className={'toast' + (toastLeaving ? ' is-leaving' : '')} onClick={dismissToast}>
+		<div
+			className={'toast' + (toastLeaving ? ' is-leaving' : '')}
+			onClick={() => {
+				const action = toastAction.current;
+				toastAction.current = null;
+				action?.();
+				dismissToast();
+			}}
+		>
 			{toast}
 		</div>
 	);
@@ -298,6 +346,7 @@ const App = () => {
 					<OnboardingScreen
 						run={run}
 						pickInstall={pickInstall}
+						installHotServer={installHotServer}
 						setConfig={setConfig}
 						onDone={() => changeOnboarded(true)}
 					/>
@@ -375,6 +424,7 @@ const App = () => {
 							setConfig={setConfig}
 							run={run}
 							pickInstall={pickInstall}
+							update={update}
 							onRerunSetup={() => changeOnboarded(false)}
 						/>
 					</Route>

@@ -42,6 +42,8 @@ export type Run = (...args: (string | number | boolean)[]) => Promise<string | n
 
 export type PickInstall = (path: string) => Promise<GameInstall | null>;
 
+export type InstallMod = (path: string) => Promise<GameInstall | null>;
+
 export type ModerationAction =
 	'kick' | 'ban' | 'unban' | 'mute' | 'unmute' | 'accept' | 'deny' | 'dismiss';
 

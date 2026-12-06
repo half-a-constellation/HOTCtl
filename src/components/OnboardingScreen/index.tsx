@@ -3,9 +3,16 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { open } from '@tauri-apps/plugin-dialog';
 import Icon, { IconName } from '@components/Icon';
 import Toggle from '@components/Toggle';
-import { DEFAULT_CONFIG, getConfig, getInstalls } from '@api/hotcli';
-import { GameInstall, ServerConfig } from '@type/ServerData';
-import { PickInstall, Run, SetConfig } from '@type/AppData';
+import {
+	DEFAULT_CONFIG,
+	getConfig,
+	getInstalls,
+	managerName,
+	modVersion,
+	onInstallProgress,
+} from '@api/hotcli';
+import { GameInstall, InstallProgress, ServerConfig } from '@type/ServerData';
+import { InstallMod, PickInstall, Run, SetConfig } from '@type/AppData';
 import './onboardingscreen.component.css';
 
 type Choice = keyof Pick<
@@ -99,28 +106,54 @@ const pickChoices = (config: ServerConfig): Record<Choice, boolean> => ({
 	portraits: config.portraits,
 });
 
-const STEPS = ['Find the game folder', 'A few choices', 'Server name & start'];
+const STEPS = ['Find the game & install', 'A few choices', 'Server name & start'];
 const TITLES = ['Welcome to HOTCtl', 'A few choices', 'Almost there'];
+
+type ModState = 'ready' | 'missing' | 'outdated' | 'managed';
+
+const modState = (install: GameInstall, wanted: string | null): ModState => {
+	if (!install.hotServer) return 'missing';
+	if (!wanted || install.hotServer === wanted) return 'ready';
+	return install.managed ? 'managed' : 'outdated';
+};
+
+const kb = (bytes: number) => Math.max(1, Math.round(bytes / 1024));
+
+const Dot = ({ state, small }: { state: 'done' | 'busy' | 'warn' | 'todo'; small?: boolean }) => (
+	<span className={'setup-dot is-' + state + (small ? ' setup-dot--small' : '')}>
+		{state === 'done' && <Icon name={'check'} size={small ? 12 : 16} />}
+	</span>
+);
 
 const OnboardingScreen = ({
 	run,
 	pickInstall,
+	installHotServer,
 	setConfig,
 	onDone,
 }: {
 	run: Run;
 	pickInstall: PickInstall;
+	installHotServer: InstallMod;
 	setConfig: SetConfig;
 	onDone: () => void;
 }) => {
 	const [step, setStep] = useState(1);
 	const [installs, setInstalls] = useState<GameInstall[] | null>(null);
 	const [picked, setPicked] = useState('');
+	const [wanted, setWanted] = useState<string | null>(null);
+	const [installing, setInstalling] = useState(false);
+	const [progress, setProgress] = useState<InstallProgress | null>(null);
 	const [choices, setChoices] = useState<Record<Choice, boolean>>(pickChoices(DEFAULT_CONFIG));
 	const [name, setName] = useState(DEFAULT_CONFIG.name);
 	const [maxPlayers, setMaxPlayers] = useState(String(DEFAULT_CONFIG.maxPlayers));
 	const [working, setWorking] = useState(false);
 	const loadedFrom = useRef('');
+
+	const current = (installs ?? []).find((install) => install.path === picked) ?? null;
+	const currentState = current ? modState(current, wanted) : 'missing';
+	const ready = currentState === 'ready';
+	const unpacking = installing && progress?.stage === 'install';
 
 	const loadExisting = async () => {
 		const config = await getConfig();
@@ -131,12 +164,32 @@ const OnboardingScreen = ({
 	};
 
 	useEffect(() => {
-		getInstalls().then((found) => {
+		Promise.all([getInstalls(), modVersion()]).then(([found, version]) => {
+			setWanted(version);
 			setInstalls(found);
-			const first = found.find((install) => install.hasHotServer) ?? found[0];
+			const first =
+				found.find((install) => modState(install, version) === 'ready') ?? found[0];
 			if (first) setPicked(first.path);
 		});
 	}, []);
+
+	const keep = (found: GameInstall) =>
+		setInstalls((list) => [
+			...(list ?? []).filter((install) => install.path !== found.path),
+			found,
+		]);
+
+	const install = async () => {
+		if (!current || installing) return;
+		setInstalling(true);
+		setProgress(null);
+		const stop = await onInstallProgress(setProgress);
+		const found = await installHotServer(current.path);
+		stop();
+		setInstalling(false);
+		setProgress(null);
+		if (found) keep(found);
+	};
 
 	const flip = (key: Choice) =>
 		setChoices((current) => {
@@ -154,17 +207,14 @@ const OnboardingScreen = ({
 		const found = await pickInstall(folder);
 		setWorking(false);
 		if (!found) return;
-		setInstalls((current) => [
-			...(current ?? []).filter((install) => install.path !== found.path),
-			found,
-		]);
+		keep(found);
 		setPicked(found.path);
 	};
 
 	const goTo = async (target: number) => {
-		if (working || target === step) return;
+		if (working || installing || target === step) return;
 		if (step === 1 && target > 1) {
-			if (!picked) return;
+			if (!picked || !ready) return;
 			setWorking(true);
 			const found = await pickInstall(picked);
 			if (found && loadedFrom.current !== found.path) {
@@ -245,63 +295,200 @@ const OnboardingScreen = ({
 
 				<div className={'onboarding-body'}>
 					{step === 1 && (
-						<>
-							<p className={'onboarding-lead'}>
-								Select the game folder of your On-Together: Virtual Coworking
-								installation.
-							</p>
-							<div className={'onboarding-installs'} role={'radiogroup'}>
-								{installs === null && <p className={'help'}>Looking…</p>}
-								{installs !== null && installs.length === 0 && (
-									<p className={'empty'}>
-										No installs found automatically. Pick the BepInEx folder by
-										hand.
-									</p>
-								)}
-								{(installs ?? []).map((install) => (
-									<div
-										key={install.path}
-										className={
-											'install' +
-											(picked === install.path ? ' is-picked' : '')
-										}
-										role={'radio'}
-										aria-checked={picked === install.path}
-										onClick={() => setPicked(install.path)}
-									>
-										<span className={'install-radio'}>
-											<span />
+						<div className={'onboarding-split'}>
+							<div className={'column onboarding-pick'}>
+								<p className={'onboarding-lead'}>
+									Pick the location where you have installed On-Together: Virtual Coworking
+								</p>
+								<div
+									className={
+										'onboarding-installs' + (installing ? ' is-locked' : '')
+									}
+									role={'radiogroup'}
+								>
+									{installs === null && <p className={'help'}>Looking…</p>}
+									{installs !== null && installs.length === 0 && (
+										<p className={'empty'}>
+											No installs found automatically. Pick the BepInEx folder
+											by hand.
+										</p>
+									)}
+									{(installs ?? []).map((install) => {
+										const state = modState(install, wanted);
+										const busy = installing && install.path === picked;
+										return (
+											<div
+												key={install.path}
+												className={
+													'install' +
+													(picked === install.path ? ' is-picked' : '')
+												}
+												role={'radio'}
+												aria-checked={picked === install.path}
+												onClick={() =>
+													!installing && setPicked(install.path)
+												}
+											>
+												<span className={'install-radio'}>
+													<span />
+												</span>
+												<span className={'install-text'}>
+													<span className={'install-name'}>
+														{install.label}
+													</span>
+													<span className={'help install-path'}>
+														{install.path}
+													</span>
+												</span>
+												<span className={'install-status'}>
+													<span className={'install-check'}>
+														<Dot state={'done'} small />
+														BepInEx
+													</span>
+													<span
+														className={
+															'install-check' +
+															(state === 'ready' ? '' : ' is-off')
+														}
+													>
+														<Dot
+															state={
+																busy
+																	? 'busy'
+																	: state === 'ready'
+																		? 'done'
+																		: state === 'missing'
+																			? 'todo'
+																			: 'warn'
+															}
+															small
+														/>
+														HOTServer
+													</span>
+												</span>
+											</div>
+										);
+									})}
+								</div>
+								<div
+									className={
+										'btn btn--dashed btn--sm onboarding-browse' +
+										(installing ? ' is-disabled' : '')
+									}
+									role={'button'}
+									onClick={() => !installing && browse()}
+								>
+									<Icon name={'folder'} size={18} />
+									Somewhere else…
+								</div>
+							</div>
+
+							<section className={'setup'} aria-label={'HOTServer setup'}>
+								<div className={'setup-head'}>
+									<h2 className={'section-title section-title--sm'}>
+										HOTServer setup
+									</h2>
+									<span className={'help'}>
+										{current ? `For ${current.label}` : 'Pick an install first'}
+									</span>
+								</div>
+								<ol className={'setup-steps'}>
+									<li className={'setup-step'}>
+										<Dot state={current ? 'done' : 'todo'} />
+										<span className={'setup-text'}>
+											<span className={'setup-label'}>Game folder found</span>
 										</span>
-										<span className={'install-text'}>
-											<span className={'install-name'}>{install.label}</span>
-											<span className={'help install-path'}>
-												{install.path}
+									</li>
+									<li className={'setup-step'}>
+										<Dot state={current ? 'done' : 'todo'} />
+										<span className={'setup-text'}>
+											<span className={'setup-label'}>BepInEx found</span>
+										</span>
+									</li>
+									<li className={'setup-step'}>
+										<Dot
+											state={
+												ready || unpacking
+													? 'done'
+													: installing
+														? 'busy'
+														: 'todo'
+											}
+										/>
+										<span className={'setup-text'}>
+											<span className={'setup-label'}>
+												{ready || unpacking
+													? 'Downloaded'
+													: installing
+														? 'Downloading'
+														: 'Download'}{' '}
+												HOTServer {wanted ?? ''}
+											</span>
+											{installing && !unpacking && progress?.total ? (
+												<>
+													<span className={'help'}>
+														{kb(progress.done)} of {kb(progress.total)}{' '}
+														KB
+													</span>
+													<span
+														className={'setup-bar'}
+														role={'progressbar'}
+														aria-label={'Download progress'}
+														aria-valuemin={0}
+														aria-valuemax={progress.total}
+														aria-valuenow={progress.done}
+													>
+														<span
+															style={{
+																width: `${Math.min(100, (progress.done / progress.total) * 100)}%`,
+															}}
+														/>
+													</span>
+												</>
+											) : null}
+										</span>
+									</li>
+									<li className={'setup-step'}>
+										<Dot state={ready ? 'done' : unpacking ? 'busy' : 'todo'} />
+										<span className={'setup-text'}>
+											<span className={'setup-label'}>
+												{ready ? 'Mod installed' : 'Install the mod'}
 											</span>
 										</span>
-										<span
-											className={'chip'}
-											style={{
-												background: install.hasHotServer
-													? 'var(--green)'
-													: 'var(--paper)',
-											}}
-										>
-											{install.hasHotServer
-												? 'HOTServer mod detected'
-												: 'No HOTServer mod detected'}
+									</li>
+								</ol>
+								<div className={'spacer'} />
+								{ready && current ? (
+									<div className={'setup-ready'}>
+										HOTServer {current.hotServer} is ready
+									</div>
+								) : currentState === 'managed' && current ? (
+									<div className={'setup-warning'}>
+										<Icon name={'warning'} size={20} />
+										<span>
+											HOTServer {current.hotServer} found, this HOTCtl needs{' '}
+											{wanted}. Update it in {managerName(current)}.
 										</span>
 									</div>
-								))}
-							</div>
-							<div
-								className={'btn btn--dashed btn--sm onboarding-browse'}
-								role={'button'}
-								onClick={browse}
-							>
-								<Icon name={'folder'} size={18} />
-								Somewhere else…
-							</div>
-						</>
+								) : (
+									<div
+										className={
+											'btn btn--raised btn--green' +
+											(!current || installing ? ' is-disabled' : '')
+										}
+										role={'button'}
+										onClick={install}
+									>
+										<Icon name={'download'} size={20} />
+										{installing
+											? 'Installing…'
+											: currentState === 'outdated'
+												? 'Update HOTServer'
+												: 'Install HOTServer'}
+									</div>
+								)}
+							</section>
+						</div>
 					)}
 
 					{step === 2 && (
@@ -410,11 +597,16 @@ const OnboardingScreen = ({
 						Back
 					</div>
 					<div className={'spacer'} />
+					{step === 1 && !ready && (
+						<span className={'help'}>Install HOTServer to continue</span>
+					)}
 					{step < 3 ? (
 						<div
 							className={
 								'btn btn--raised btn--green' +
-								((step === 1 && !picked) || working ? ' is-disabled' : '')
+								((step === 1 && (!picked || !ready)) || working || installing
+									? ' is-disabled'
+									: '')
 							}
 							role={'button'}
 							onClick={next}
