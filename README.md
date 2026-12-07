@@ -108,6 +108,11 @@ pnpm install
 pnpm tauri build
 ```
 
+## Declaration of AI use
+
+HOTCtl was built upon my earlier Flick codebase, a cross platform clipboard syncing application, which was entirely human written. The application was reworked to a cross platform server manager, creating HOTCtl.
+This project was built with AI assistance. Features were designed, tested and reviewed by me. Future updates will be increasingly hand-written.
+
 ## Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request.
